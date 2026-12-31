@@ -13,10 +13,10 @@ import {
   CommandItem,
   CommandList,
 } from "@/components/ui/command";
+import ListSkeleton from "@/components/ListSkeleton";
 import { useTrash } from "@/hooks/useTrash";
 import { api } from "@/convex/_generated/api";
-import { Spinner } from "@/components/Spinner";
-import { useEdgeStore } from "@/lib/edgestore";
+import { useFiles } from "@/hooks/useFiles";
 import { Id } from "@/convex/_generated/dataModel";
 
 const TrashModal = () => {
@@ -26,7 +26,7 @@ const TrashModal = () => {
   const documents = useQuery(api.document.getTrash);
   const restore = useMutation(api.document.restore);
   const remove = useMutation(api.document.remove);
-  const { edgestore } = useEdgeStore();
+  const { remove: removeFile } = useFiles();
 
   // Redirect to document page
   const onClick = async (id: string) => {
@@ -53,72 +53,77 @@ const TrashModal = () => {
     documentId: Id<"documents">
   ) => {
     e.stopPropagation();
-    const promise = remove({ id: documentId });
+    const cover = documents?.find((doc) => doc._id === documentId)?.coverImage;
+    // The file goes first, while the page can still show whose it is
+    const promise = (async () => {
+      if (cover) await removeFile(cover).catch(console.error);
+      await remove({ id: documentId });
+    })();
     toast.promise(promise, {
       loading: "Deleting Note...",
       success: "Note Deleted!",
       error: "Failed to Delete Note",
     });
 
-    const deletedData = documents?.find((doc) => doc._id === documentId);
-    if (deletedData?.coverImage) {
-      await edgestore.publicFiles.delete({ url: deletedData?.coverImage });
-    }
     if (params.documentId === documentId) {
       router.push("/documents");
     }
   };
 
-  if (documents === undefined) {
-    return (
-      <div className="h-full flex items-center justify-center p-4">
-        <Spinner size="lg" />
-      </div>
-    );
-  }
-
   return (
-    <CommandDialog open={isOpen} onOpenChange={onClose}>
-      <CommandInput placeholder={`Search Document In Trash...`} />
+    <CommandDialog title="Trash" open={isOpen} onOpenChange={onClose}>
+      <CommandInput placeholder="Search the trash" />
       <CommandList>
-        <CommandEmpty>No Result Found</CommandEmpty>
-        <CommandGroup heading="Documents">
-          {documents?.map((doc) => (
-            <CommandItem
-              key={doc._id}
-              role="button"
-              value={`${doc._id}-${doc.title}`}
-              title={doc.title}
-              onClick={() => onClick(doc._id)}
-              className="text-sm rounded-sm w-full hover:bg-primary/5 flex items-center text-primary justify-between cursor-pointer"
-            >
-              <span className="truncate pl-2 flex">
-                {doc.icon ? (
-                  <p className="mr-2 text-[18px]">{doc.icon}</p>
-                ) : (
-                  <File className="mr-2 h-4 w-4" />
-                )}
-                {doc.title}
-              </span>
-              <div className="flex items-center">
-                <div
-                  onClick={(e) => onRestore(e, doc._id)}
-                  role="button"
-                  className="rounded-sm p-1 hover:bg-neutral-200 dark:hover:bg-neutral-600"
-                >
-                  <Undo className="h-4 w-4 text-muted-foreground" />
+        {documents ? (
+          <CommandEmpty>
+            {documents.length ? "No pages match that search." : "The trash is empty."}
+          </CommandEmpty>
+        ) : (
+          <ListSkeleton label="Loading the trash" />
+        )}
+        {!!documents?.length && (
+          <CommandGroup heading="Trash">
+            {documents.map((doc) => (
+              <CommandItem
+                key={doc._id}
+                role="button"
+                value={`${doc._id}-${doc.title}`}
+                title={doc.title}
+                onClick={() => onClick(doc._id)}
+                className="text-sm rounded-sm w-full hover:bg-primary/5 flex items-center text-primary justify-between cursor-pointer"
+              >
+                <span className="truncate pl-2 flex">
+                  {doc.icon ? (
+                    <p className="mr-2 text-[18px]">{doc.icon}</p>
+                  ) : (
+                    <File className="mr-2 h-4 w-4" />
+                  )}
+                  {doc.title}
+                </span>
+                <div className="flex items-center">
+                  <div
+                    onClick={(e) => onRestore(e, doc._id)}
+                    role="button"
+                    aria-label={`Restore ${doc.title}`}
+                    title="Restore"
+                    className="rounded-md p-1.5 hover:bg-foreground/10"
+                  >
+                    <Undo className="h-4 w-4 text-muted-foreground" />
+                  </div>
+                  <div
+                    onClick={(e) => onRemove(e, doc._id)}
+                    role="button"
+                    aria-label={`Delete ${doc.title} forever`}
+                    title="Delete forever"
+                    className="rounded-md p-1.5 hover:bg-foreground/10"
+                  >
+                    <Trash className="h-4 w-4 text-muted-foreground" />
+                  </div>
                 </div>
-                <div
-                  onClick={(e) => onRemove(e, doc._id)}
-                  role="button"
-                  className="rounded-sm p-1 hover:bg-neutral-200 dark:hover:bg-neutral-600"
-                >
-                  <Trash className="h-4 w-4 text-muted-foreground" />
-                </div>
-              </div>
-            </CommandItem>
-          ))}
-        </CommandGroup>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        )}
       </CommandList>
     </CommandDialog>
   );

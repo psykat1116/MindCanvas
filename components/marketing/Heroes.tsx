@@ -1,40 +1,11 @@
-import Image from "next/image";
+import CanvasScene from "@/components/CanvasScene";
 
-const Heroes = () => {
-  return (
-    <div className="flex flex-col items-center justify-center max-w-5xl">
-      <div className="items-center flex">
-        <div className="relative w-[300px] h-[300px] sm:w-[350px] sm:h-[350px] md:w-[400px] md:h-[400px]">
-          <Image
-            src="/DocumentsDark.png"
-            alt="Documents"
-            fill
-            className="object-contain dark:hidden"
-          />
-          <Image
-            src="/DocumentsLight.png"
-            alt="Documents"
-            fill
-            className="object-contain hidden dark:block"
-          />
-        </div>
-        <div className="relative w-[400px] h-[400px] hidden md:block">
-          <Image
-            src="/ReadingDark.png"
-            fill
-            className="object-contain dark:hidden"
-            alt="Reading"
-          />
-          <Image
-            src="/ReadingLight.png"
-            fill
-            className="object-contain hidden dark:block"
-            alt="Reading"
-          />
-        </div>
-      </div>
+const Heroes = () => (
+  <div className="mx-auto mt-16 w-full max-w-6xl animate-rise [animation-delay:300ms] sm:px-6 md:mt-20">
+    <div className="canvas-dots flex justify-center overflow-hidden border-y bg-sidebar py-10 sm:rounded-2xl sm:border">
+      <CanvasScene layout="wide" />
     </div>
-  );
-};
+  </div>
+);
 
 export default Heroes;

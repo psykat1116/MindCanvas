@@ -4,17 +4,17 @@ import { twMerge } from "tailwind-merge";
 import { UploadCloudIcon, X } from "lucide-react";
 import { useDropzone, type DropzoneOptions } from "react-dropzone";
 
-import { Spinner } from "@/components/Spinner";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const variants = {
-  base: "relative rounded-md flex justify-center items-center flex-col cursor-pointer min-h-[150px] min-w-[200px] border border-dashed border-gray-400 dark:border-gray-300 transition-colors duration-200 ease-in-out",
+  base: "relative rounded-md flex justify-center items-center flex-col cursor-pointer min-h-[150px] min-w-[200px] border border-dashed border-foreground/20 hover:border-foreground/40 transition-colors duration-200 ease-in-out",
   image:
     "border-0 p-0 min-h-0 min-w-0 relative shadow-md bg-slate-200 dark:bg-slate-900 rounded-md",
   active: "border-2",
   disabled:
-    "bg-gray-200 border-gray-300 cursor-default pointer-events-none bg-opacity-30 dark:bg-gray-700",
-  accept: "border border-blue-500 bg-blue-500 bg-opacity-10",
-  reject: "border border-red-700 bg-red-700 bg-opacity-10",
+    "bg-gray-200/30 border-gray-300 cursor-default pointer-events-none dark:bg-gray-700",
+  accept: "border border-blue-500 bg-blue-500/10",
+  reject: "border border-red-700 bg-red-700/10",
 };
 
 type InputProps = {
@@ -123,8 +123,15 @@ const SingleImageDropzone = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="relative">
         {disabled && (
-          <div className="flex items-center justify-center absolute inset-y-0 h-full w-full bg-background/80 z-50">
-            <Spinner size="lg" />
+          // The chosen photo shows through while it uploads
+          <div
+            role="status"
+            className="absolute inset-0 z-50 flex items-end overflow-hidden rounded-md bg-background/60 p-3"
+          >
+            <Skeleton className="absolute inset-0 bg-foreground/15" />
+            <span className="relative rounded-md bg-background px-2 py-1 text-xs font-medium">
+              Uploading…
+            </span>
           </div>
         )}
         <div
@@ -148,9 +155,9 @@ const SingleImageDropzone = React.forwardRef<HTMLInputElement, InputProps>(
             />
           ) : (
             // Upload Icon
-            <div className="flex flex-col items-center justify-center text-xs text-gray-400">
+            <div className="flex flex-col items-center justify-center text-sm text-muted-foreground">
               <UploadCloudIcon className="mb-2 h-7 w-7" />
-              <div className="text-gray-400">Click or Drag File To Upload</div>
+              <div>Click to choose an image, or drop one here</div>
             </div>
           )}
 
@@ -190,9 +197,9 @@ const Button = React.forwardRef<
     <button
       className={twMerge(
         // base
-        "focus-visible:ring-ring inline-flex cursor-pointer items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50",
+        "focus-visible:ring-ring inline-flex cursor-pointer items-center justify-center rounded-md text-sm font-medium transition-colors focus-visible:outline-hidden focus-visible:ring-1 disabled:pointer-events-none disabled:opacity-50",
         // color
-        "border border-gray-400 text-gray-400 shadow hover:bg-gray-100 hover:text-gray-500 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-gray-700",
+        "border border-gray-400 text-gray-400 shadow-sm hover:bg-gray-100 hover:text-gray-500 dark:border-gray-600 dark:text-gray-100 dark:hover:bg-gray-700",
         // size
         "h-6 rounded-md px-2 text-xs",
         className

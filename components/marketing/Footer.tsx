@@ -1,20 +1,19 @@
 import Logo from "@/components/marketing/Logo";
-import { Button } from "@/components/ui/button";
 
-const Footer = () => {
-  return (
-    <div className="flex items-center w-full p-6 bg-background z-50 dark:bg-dark">
+const Footer = () => (
+  <footer className="border-t">
+    <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8">
       <Logo />
-      <div className="md:ml-auto w-full justify-between md:justify-end flex items-center gap-x-2 text-muted-foreground">
-        <Button variant="ghost" size="sm">
-          Privacy Policy
-        </Button>
-        <Button variant="ghost" size="sm">
-          Terms & Conditions
-        </Button>
-      </div>
+      <a
+        target="_blank"
+        rel="noreferrer"
+        href="https://github.com/psykat1116/MindCanvas"
+        className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+      >
+        View on GitHub
+      </a>
     </div>
-  );
-};
+  </footer>
+);
 
 export default Footer;

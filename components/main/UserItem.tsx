@@ -1,73 +1,46 @@
 "use client";
-import { ChevronsLeftRight, LogOut } from "lucide-react";
-import { SignOutButton, useUser } from "@clerk/clerk-react";
+import { LogOut } from "lucide-react";
+import { SignOutButton, useUser } from "@clerk/react";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 const UserItem = () => {
-  const { user } = useUser();
+  const { user, isLoaded } = useUser();
+  const name = user?.fullName ?? user?.username ?? "My workspace";
+
+  if (!isLoaded) {
+    return (
+      <div className="flex h-10 items-center gap-2.5 px-2">
+        <Skeleton className="h-8 w-8 shrink-0" />
+        <Skeleton className="h-3.5 w-24" />
+      </div>
+    );
+  }
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <div
-          role="button"
-          className="flex justify-between items-center text-sm p-3 hover:bg-primary/5 w-full"
+    <div className="flex items-center gap-2.5 px-2 py-1">
+      <Avatar className="h-8 w-8">
+        <AvatarImage src={user?.imageUrl} alt="" />
+        <AvatarFallback className="text-xs">{name.charAt(0)}</AvatarFallback>
+      </Avatar>
+      <div className="min-w-0 flex-1 leading-tight">
+        <p className="truncate text-sm font-medium">{name}</p>
+        <p className="truncate text-xs text-muted-foreground">
+          {user?.primaryEmailAddress?.emailAddress}
+        </p>
+      </div>
+      <SignOutButton redirectUrl="/sign-in">
+        <button
+          type="button"
+          aria-label="Sign out"
+          title="Sign out"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-hidden transition-colors hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:h-11 max-md:w-11"
         >
-          <div className="gap-x-2 flex items-center">
-            <Avatar className="h-5 w-5">
-              <AvatarImage src={user?.imageUrl} />
-            </Avatar>
-            <span className="text-start line-clamp-1 font-medium">
-              {user?.fullName}&apos;s MindCanvas
-            </span>
-          </div>
-          <ChevronsLeftRight className="h-4 w-4 ml-2 rotate-90 text-muted-foreground" />
-        </div>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        className="w-80"
-        align="start"
-        alignOffset={11}
-        forceMount
-      >
-        <div className="flex flex-col space-y-4 p-2">
-          <p className="text-xs font-medium leading-none text-muted-foreground">
-            {user?.emailAddresses[0].emailAddress}
-          </p>
-          <div className="flex items-center gap-x-2">
-            <div className="rounded-md bg-secondary p-1">
-              <Avatar className="h-8 w-8">
-                <AvatarImage src={user?.imageUrl} />
-              </Avatar>
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm line-clamp-1">
-                {user?.fullName}&apos;s MindCanvas
-              </p>
-            </div>
-          </div>
-        </div>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          className="w-full cursor-pointer text-muted-foreground"
-          asChild
-        >
-          <SignOutButton>
-            <div className="flex items-center">
-              <LogOut size={18} className="mr-2" />
-              Log out
-            </div>
-          </SignOutButton>
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <LogOut className="h-4 w-4" />
+        </button>
+      </SignOutButton>
+    </div>
   );
 };
 

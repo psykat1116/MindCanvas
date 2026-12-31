@@ -1,22 +1,25 @@
 "use client";
-import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { useMutation } from "convex/react";
 import { useMediaQuery } from "usehooks-ts";
-import { api } from "@/convex/_generated/api";
 import { ElementRef, useEffect, useRef, useState } from "react";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 import {
-  AlignLeft,
-  ChevronsLeft,
+  House,
+  PanelLeft,
+  PanelLeftClose,
+  PenLine,
   Plus,
-  PlusCircle,
   Search,
   Settings,
   Trash,
 } from "lucide-react";
 
 import Item from "@/components/main/Item";
+import LogoMark from "@/components/LogoMark";
+import PageRow from "@/components/main/PageRow";
+import { useMovePage } from "@/hooks/useMovePage";
+import { usePageActions } from "@/hooks/usePageActions";
+import SidebarSection from "@/components/main/SidebarSection";
 import { useTrash } from "@/hooks/useTrash";
 import { useSearch } from "@/hooks/useSearch";
 import { useSettings } from "@/hooks/useSettings";
@@ -25,7 +28,6 @@ import DocumentList from "@/components/main/DocumentList";
 import MainNavbar from "@/components/documents/MainNavbar";
 
 const Navigation = () => {
-  const router = useRouter();
   const { onOpen } = useSearch();
   const { onOpen: onOpenSettings } = useSettings();
   const { onOpen: onOpenTrash } = useTrash();
@@ -37,7 +39,10 @@ const Navigation = () => {
   const navbarRef = useRef<ElementRef<"div">>(null);
   const [isReseting, setIsReseting] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(isMobile);
-  const create = useMutation(api.document.create);
+  const { pages, create, move, canMove } = usePageActions();
+  const { draggedId, setDragged } = useMovePage();
+  const favorites = pages?.filter((page) => page.isFavorite) ?? [];
+  const canDropAtTop = !!draggedId && canMove(draggedId);
 
   useEffect(() => {
     if (isMobile) {
@@ -119,76 +124,133 @@ const Navigation = () => {
     }
   };
 
-  // Create a new document
-  const handleCreate = async () => {
-    const promise = create({ title: "Untitled" }).then((documentId) => {
-      router.push(`/documents/${documentId}`);
-    });
-    toast.promise(promise, {
-      loading: "Creating a new note...",
-      success: "Note created successfully",
-      error: "Failed to create a new note",
-    });
-  };
-
   return (
     <>
       <aside
         ref={sidebarRef}
         className={cn(
-          "group/sidebar h-full bg-secondary overflow-y-auto relative flex w-60 flex-col z-[99999]",
-          isReseting && "transition-all ease-in-out duration-300",
+          "group/sidebar print:hidden h-full shrink-0 bg-sidebar overflow-hidden relative flex w-60 flex-col z-99999",
+          isReseting && "transition-all duration-300",
           isMobile && "w-0"
         )}
       >
-        <div
-          role="button"
-          className={cn(
-            "h-6 w-6 text-muted-foreground rounded-sm hover:bg-neutral-300 dark:hover:bg-neutral-600 absolute top-3 right-2 opacity-0 group-hover/sidebar:opacity-100 transition",
-            isMobile && "opacity-100"
-          )}
-          onClick={collapse}
-        >
-          <ChevronsLeft className="h-6 w-6" />
-        </div>
-        <div>
-          <p className="min-h-[27px] text-md p-3 w-full bg-primary/5 flex items-center font-bold border-b">
-            MindCanvas
-          </p>
-          <UserItem />
-          <Item onClick={onOpen} label="Search" icon={Search} isSearch />
-          <Item onClick={onOpenSettings} label="Settings" icon={Settings} />
-          <Item onClick={onOpenTrash} label="Trash" icon={Trash} />
-          <Item onClick={handleCreate} label="New Page" icon={PlusCircle} />
-        </div>
-        <div className="mt-4">
-          <DocumentList />
-          <Item onClick={handleCreate} icon={Plus} label="Add A Page" />
+        <div className="flex h-full min-w-60 flex-col p-2">
+          <div className="flex h-10 shrink-0 items-center justify-between pl-2">
+            <span className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+              <LogoMark className="h-5 w-5" />
+              MindCanvas
+            </span>
+            <button
+              type="button"
+              aria-label="Close sidebar"
+              title="Close sidebar"
+              className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground outline-hidden transition hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:h-11 max-md:w-11"
+              onClick={collapse}
+            >
+              <PanelLeftClose className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="mt-2 space-y-px">
+            <Item
+              href="/documents"
+              label="Home"
+              icon={House}
+              active={pathname === "/documents"}
+              onClick={isMobile ? collapse : undefined}
+            />
+            <Item
+              onClick={onOpen}
+              label="Search"
+              icon={Search}
+              shortcut="Ctrl K"
+            />
+            <Item onClick={() => create()} label="New page" icon={PenLine} />
+          </div>
+
+          <div className="-mx-2 mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto px-2 pb-4">
+            {favorites.length > 0 && (
+              <SidebarSection title="Favorites">
+                <ul className="space-y-px">
+                  {favorites.map((page) => (
+                    <li key={page._id}>
+                      <PageRow page={page} />
+                    </li>
+                  ))}
+                </ul>
+              </SidebarSection>
+            )}
+            <SidebarSection
+              title="Pages"
+              className={cn(
+                canDropAtTop && "bg-ink/5 ring-1 ring-inset ring-ink/40"
+              )}
+              onDragOver={(e) => canDropAtTop && e.preventDefault()}
+              onDrop={(e) => {
+                if (!canDropAtTop) return;
+                e.preventDefault();
+                move(draggedId);
+                setDragged(undefined);
+              }}
+              action={
+                canDropAtTop ? (
+                  <span className="pr-1 text-xs text-ink">
+                    Drop for top level
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    aria-label="Add a page"
+                    title="Add a page"
+                    onClick={() => create()}
+                    className="flex h-6 w-6 items-center justify-center rounded-sm text-muted-foreground outline-hidden hover:bg-foreground/10 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:h-9 max-md:w-9"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                )
+              }
+            >
+              <DocumentList />
+            </SidebarSection>
+          </div>
+
+          <div className="-mx-2 shrink-0 border-t px-2 pt-2">
+            <Item onClick={onOpenSettings} label="Settings" icon={Settings} />
+            <Item onClick={onOpenTrash} label="Trash" icon={Trash} />
+            <div className="mt-1">
+              <UserItem />
+            </div>
+          </div>
         </div>
         <div
           onMouseDown={handleMouseDown}
-          onClick={resetWidth}
-          className="opacity-0 group-hover/sidebar:opacity-100 transition cursor-ew-resize absolute h-full w-1 bg-primary/10 right-0 top-0"
+          onDoubleClick={resetWidth}
+          title="Drag to resize, double-click to reset"
+          className="opacity-0 group-hover/sidebar:opacity-100 transition cursor-ew-resize absolute h-full w-1 bg-foreground/10 right-0 top-0"
         />
       </aside>
       <div
         ref={navbarRef}
         className={cn(
-          "absolute top-0 z-[99999] left-60 w-[calc(100%-240px)]",
-          isReseting && "transition-all ease-in-out duration-300",
+          "absolute print:hidden top-0 z-99999 left-60 w-[calc(100%-240px)]",
+          isReseting && "transition-all duration-300",
           isMobile && "left-0 w-full"
         )}
       >
         {!!params.documentId ? (
           <MainNavbar isCollapsed={isCollapsed} onResetWidth={resetWidth} />
         ) : (
-          <nav className="bg-transparent px-3 py-2 w-full">
+          <nav className="pointer-events-none px-3 py-2 w-full *:pointer-events-auto">
             {isCollapsed && (
-              <AlignLeft
-                className="h-6 w-6 text-muted-foreground"
-                role="button"
+              <button
+                type="button"
+                aria-label="Open sidebar"
+                title="Open sidebar"
                 onClick={resetWidth}
-              />
+                className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground outline-hidden hover:bg-foreground/5 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <PanelLeft className="h-4 w-4" />
+              </button>
             )}
           </nav>
         )}

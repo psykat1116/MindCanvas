@@ -1,31 +1,15 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
+import ErrorPage from "@/components/ErrorPage";
 
-const error = () => {
-  return (
-    <div className="h-full flex flex-col items-center justify-center space-y-4">
-      <Image
-        src="/ErrorDark.png"
-        height={300}
-        width={300}
-        alt="Error"
-        className="dark:hidden"
-      />
-      <Image
-        src="/ErrorLight.png"
-        height={300}
-        width={300}
-        alt="Error"
-        className="hidden dark:block"
-      />
-      <h2 className="text-xl font-medium">Oops! Something Went Wrong</h2>
-      <Button asChild>
-        <Link href="/documents">Go Back</Link>
-      </Button>
-    </div>
-  );
-};
+const Error = (props: { error: unknown; retry: () => void }) => (
+  <ErrorPage {...props}>
+    <Button variant="outline" asChild>
+      <Link href="/">Go home</Link>
+    </Button>
+  </ErrorPage>
+);
 
-export default error;
+export default Error;

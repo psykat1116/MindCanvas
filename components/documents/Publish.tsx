@@ -65,11 +65,11 @@ const Publish: React.FC<PublishProps> = ({ initialData }) => {
 
   return (
     <Popover>
-      <PopoverTrigger>
+      <PopoverTrigger asChild>
         <Button size="sm" variant="ghost">
-          Publish
+          {initialData.isPublished ? "Published" : "Publish"}
           {initialData.isPublished && (
-            <Globe className="text-sky-500 w-4 h-4 ml-2" />
+            <Globe className="text-ink w-4 h-4 ml-2" />
           )}
         </Button>
       </PopoverTrigger>
@@ -77,21 +77,23 @@ const Publish: React.FC<PublishProps> = ({ initialData }) => {
         {initialData.isPublished ? (
           <div className="space-y-4">
             <div className="flex items-center gap-x-2">
-              <Globe className="text-sky-500 animate-pulse h-4 w-4" />
-              <p className="text-xs font-medium text-sky-500">
-                This Note is Live on the Web
+              <Globe className="text-ink h-4 w-4" />
+              <p className="text-sm font-medium text-ink">
+                This page is live
               </p>
             </div>
             <div className="flex items-center w-full">
               <input
                 className="flex-1 px-2 text-xs border rounded-l-md h-8 bg-muted truncate"
                 value={url}
+                aria-label="Public link"
                 disabled
               />
               <Button
                 onClick={onCopy}
                 disabled={copied}
                 className="h-8 rounded-l-none"
+                aria-label="Copy link"
               >
                 {copied ? (
                   <Check className="h-4 w-4" />
@@ -112,9 +114,9 @@ const Publish: React.FC<PublishProps> = ({ initialData }) => {
         ) : (
           <div className="flex flex-col items-center justify-center">
             <Globe className="h-8 w-8 text-muted-foreground mb-2" />
-            <p className="text-sm font-medium mb-2">Publish This Note</p>
-            <span className="text-xs text-muted-foreground mb-4">
-              Share Your Work With Others
+            <p className="text-sm font-medium mb-2">Publish this page</p>
+            <span className="text-sm text-center text-muted-foreground mb-4">
+              Anyone with the link will be able to read it.
             </span>
             <Button
               className="w-full text-xs"

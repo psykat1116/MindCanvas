@@ -1,53 +1,44 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
 import "./globals.css";
+import { instrument } from "@/lib/fonts";
+import { THEME_STORAGE_KEY } from "@/lib/theme";
 import { ThemeProvider } from "@/provider/ThemeProvider";
 import { ConvexClientProvider } from "@/provider/ConvexProvider";
 import ModelProvider from "@/provider/ModelProvider";
-import { Toaster } from "sonner";
+import Toaster from "@/components/Toaster";
 import { Analytics } from "@vercel/analytics/next";
 import { EdgeStoreProvider } from "@/lib/edgestore";
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
-  style: ["normal", "italic"],
-});
+const siteUrl = "https://mind-canvas-one.vercel.app";
+const title = "MindCanvas: A quiet place for everything on your mind";
+const description =
+  "Keep your notes, plans and documents together in one clean workspace. Nest pages inside pages, find anything fast, and share only what you choose.";
 
 export const metadata: Metadata = {
-  title: "MindCanvas: Unleash Your Creativity",
-  description:
-    "MindCanvas is your ultimate digital workspace for brainstorming, planning, and collaborating. Our intuitive platform empowers individuals and teams to visualize their ideas, organize projects, and streamline workflows with ease. Whether you're crafting the next big project or simply mapping out your thoughts, MindCanvas offers the tools you need to bring your creativity to life. Join us and transform the way you think, plan, and create!",
-  icons: {
-    icon: [
-      {
-        media: "(prefers-color-scheme: light)",
-        url: "/IconDark.svg",
-        href: "/IconDark.svg",
-      },
-      {
-        media: "(prefers-color-scheme: dark)",
-        url: "/IconLight.svg",
-        href: "/IconLight.svg",
-      },
-    ],
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: title,
+    template: "%s · MindCanvas",
   },
+  description,
   openGraph: {
-    title: "MindCanvas: Unleash Your Creativity",
-    description:
-      "MindCanvas is your ultimate digital workspace for brainstorming, planning, and collaborating. Our intuitive platform empowers individuals and teams to visualize their ideas, organize projects, and streamline workflows with ease. Whether you're crafting the next big project or simply mapping out your thoughts, MindCanvas offers the tools you need to bring your creativity to life. Join us and transform the way you think, plan, and create!",
+    title,
+    description,
     siteName: "MindCanvas",
     type: "website",
     locale: "en_IN",
-    url: "https://mind-canvas-one.vercel.app/",
+    url: siteUrl,
     images: [
       {
-        url: "https://github.com/psykat1116/MindCanvas/blob/master/public/OpenGraph.png?raw=true",
-        width: 1280,
-        height: 640,
-        alt: "MindCanvas: Unleash Your Creativity",
+        url: `${siteUrl}/OpenGraph.png`,
+        width: 2400,
+        height: 1260,
+        alt: title,
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
   },
   authors: {
     name: "Saikat Samanta",
@@ -62,8 +53,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={poppins.className}>
+    <html
+      lang="en"
+      className={instrument.variable}
+      suppressHydrationWarning
+    >
+      <body>
         <ConvexClientProvider>
           <EdgeStoreProvider>
             <ThemeProvider
@@ -71,9 +66,9 @@ export default function RootLayout({
               defaultTheme="system"
               enableSystem
               disableTransitionOnChange
-              storageKey="mindcanavs-theme"
+              storageKey={THEME_STORAGE_KEY}
             >
-              <Toaster position="bottom-center" />
+              <Toaster />
               <ModelProvider />
               {children}
               <Analytics />

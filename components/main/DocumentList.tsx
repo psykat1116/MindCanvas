@@ -1,43 +1,23 @@
 "use client";
-import { useState } from "react";
 import { useQuery } from "convex/react";
-import { FileIcon } from "lucide-react";
-import { api } from "@/convex/_generated/api";
-import { useParams, useRouter } from "next/navigation";
-import { Doc, Id } from "@/convex/_generated/dataModel";
 
-import { cn } from "@/lib/utils";
+import { PageId } from "@/lib/pages";
+import Collapse from "@/components/Collapse";
 import Item from "@/components/main/Item";
+import { api } from "@/convex/_generated/api";
+import PageRow from "@/components/main/PageRow";
+import { useExpandedPages } from "@/hooks/useExpandedPages";
 
 interface DocumentListProps {
-  parentDocumentId?: Id<"documents">;
+  parentDocumentId?: PageId;
   level?: number;
-  data?: Doc<"documents">[];
 }
 
-const DocumentList: React.FC<DocumentListProps> = ({
-  parentDocumentId,
-  level = 0,
-  data,
-}) => {
-  const params = useParams();
-  const router = useRouter();
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-
-  // Expand or collapse document
-  const onExpand = (id: string) => {
-    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  // Fetch documents
+const DocumentList = ({ parentDocumentId, level = 0 }: DocumentListProps) => {
+  const { expanded, setPageExpanded } = useExpandedPages();
   const documents = useQuery(api.document.getSidebar, {
     parentDocument: parentDocumentId,
   });
-
-  // Redirect to document
-  const onRedirect = (id: string) => {
-    router.push(`/documents/${id}`);
-  };
 
   if (documents === undefined) {
     return (
@@ -45,45 +25,41 @@ const DocumentList: React.FC<DocumentListProps> = ({
         <Item.Skeleton level={level} />
         {level === 0 && (
           <>
-            <Item.Skeleton level={level} />
-            <Item.Skeleton level={level} />
+            <Item.Skeleton className="w-3/5" />
+            <Item.Skeleton className="w-1/3" />
           </>
         )}
       </>
     );
   }
 
-  return (
-    <div>
+  if (documents.length === 0) {
+    return (
       <p
-        style={{ paddingLeft: level ? `${level * 12 + 25}px` : "25px" }}
-        className={cn(
-          "hidden text-sm font-medium text-muted-foreground/80",
-          level === 0 && "hidden",
-          expanded && "last:block"
-        )}
+        style={{ paddingLeft: `${level * 14 + 10}px` }}
+        className="py-1.5 text-sm text-muted-foreground"
       >
-        {level !== 0 && "No Pages Inside"}
+        {level === 0 ? "No pages yet" : "No pages inside"}
       </p>
-      {documents.map((doc) => (
-        <div className="" key={doc._id}>
-          <Item
-            id={doc._id}
-            onClick={() => onRedirect(doc._id)}
-            icon={FileIcon}
-            label={doc.title}
+    );
+  }
+
+  return (
+    <ul className="space-y-px">
+      {documents.map((page) => (
+        <li key={page._id}>
+          <PageRow
+            page={page}
             level={level}
-            expanded={expanded[doc._id]}
-            onExpand={() => onExpand(doc._id)}
-            documentIcon={doc.icon}
-            active={params.documentId === doc._id}
+            expanded={expanded[page._id]}
+            onExpand={() => setPageExpanded(page._id, !expanded[page._id])}
           />
-          {expanded[doc._id] && (
-            <DocumentList parentDocumentId={doc._id} level={level + 1} />
-          )}
-        </div>
+          <Collapse open={!!expanded[page._id]}>
+            <DocumentList parentDocumentId={page._id} level={level + 1} />
+          </Collapse>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 };
 

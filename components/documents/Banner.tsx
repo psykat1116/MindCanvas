@@ -41,23 +41,23 @@ const Banner: React.FC<BannerProps> = ({ documentId }) => {
   };
 
   return (
-    <div className="w-full bg-rose-500 text-center text-sm p-2 text-white flex items-center gap-x-2 justify-center">
-      <p>This Page Is In The Trash</p>
+    <div className="w-full bg-destructive text-center text-sm p-2 text-destructive-foreground flex items-center gap-x-2 justify-center">
+      <p>This page is in the trash.</p>
       <Button
         size={"sm"}
         onClick={onRestore}
         variant={"outline"}
-        className="border-white bg-transparent hover:bg-primary/5 text-white hover:text-white p-1 px-2 h-auto font-normal"
+        className="border-white/50 bg-transparent hover:bg-white/15 text-white hover:text-white py-1 px-2.5 h-auto font-normal"
       >
-        Restore Page
+        Restore
       </Button>
       <ConfirmModal onConfirm={onRemove}>
         <Button
           size={"sm"}
           variant={"outline"}
-          className="border-white bg-transparent hover:bg-primary/5 text-white hover:text-white p-1 px-2 h-auto font-normal"
+          className="border-white/50 bg-transparent hover:bg-white/15 text-white hover:text-white py-1 px-2.5 h-auto font-normal"
         >
-          Delete Forever
+          Delete forever
         </Button>
       </ConfirmModal>
     </div>

@@ -1,21 +1,27 @@
 "use client";
 import { useState } from "react";
+import { toast } from "sonner";
 import { useMutation } from "convex/react";
 import { useParams } from "next/navigation";
 
 import { api } from "@/convex/_generated/api";
-import { useEdgeStore } from "@/lib/edgestore";
+import { useFiles } from "@/hooks/useFiles";
 import { Id } from "@/convex/_generated/dataModel";
 import { useCoverImage } from "@/hooks/useCoverImage";
 import { SingleImageDropzone } from "@/components/SingleImageDropzone";
-import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const CoverImageModal = () => {
   const params = useParams();
   const [file, setFile] = useState<File>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { isOpen, onClose, url } = useCoverImage();
-  const { edgestore } = useEdgeStore();
+  const { upload } = useFiles();
   const update = useMutation(api.document.update);
 
   // Handle File Upload
@@ -24,21 +30,18 @@ const CoverImageModal = () => {
       setIsSubmitting(true);
       setFile(file);
 
-      const res = await edgestore.publicFiles.upload({
-        file,
-        options: {
-          replaceTargetUrl: url,
-        },
-      });
-
-      await update({
-        id: params.documentId as Id<"documents">,
-        coverImage: res.url,
-      });
-
-      setIsSubmitting(false);
-      setFile(undefined);
-      onClose();
+      try {
+        await update({
+          id: params.documentId as Id<"documents">,
+          coverImage: await upload(file, url),
+        });
+        onClose();
+      } catch {
+        toast.error("Couldn't upload the cover");
+      } finally {
+        setIsSubmitting(false);
+        setFile(undefined);
+      }
     }
   };
 
@@ -51,13 +54,13 @@ const CoverImageModal = () => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onModalClose}>
-      <DialogContent>
+      <DialogContent aria-describedby={undefined}>
         <DialogHeader>
-          <h2 className="text-center text-lg font-semibold">Cover Image</h2>
+          <DialogTitle className="font-medium">Cover image</DialogTitle>
         </DialogHeader>
         <div>
           <SingleImageDropzone
-            className="w-full outline-none"
+            className="w-full outline-hidden"
             disabled={isSubmitting}
             value={file}
             onChange={onChange}

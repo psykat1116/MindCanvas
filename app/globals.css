@@ -1,74 +1,207 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
 
-body,
-html,
-:root {
-  height: 100%;
+@custom-variant dark (&:is(.dark *));
+/* Keep hover styles on touch devices, where v4 disables them by default. */
+@custom-variant hover (&:hover);
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= --theme(--breakpoint-sm)) {
+    max-width: none;
+  }
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-ink: hsl(var(--ink));
+
+  /* One curve for the whole app: quick to respond, slow to settle. */
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --animate-rise: rise 0.7s var(--ease-soft) backwards;
+  --animate-appear: appear 0.4s var(--ease-soft) backwards;
+  --animate-draw: draw 0.9s var(--ease-soft) backwards;
+  --animate-caret: caret 1.1s step-end infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  /* For SVG paths with pathLength={1} and a dash as long as the path. */
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@layer utilities {
+  body,
+  html,
+  :root {
+    height: 100%;
+  }
 }
 
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    --foreground: 240 10% 8%;
 
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 240 10% 8%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
+    --popover-foreground: 240 10% 8%;
 
-    --primary: 0 0% 9%;
+    --primary: 240 10% 8%;
     --primary-foreground: 0 0% 98%;
 
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 10% 8%;
 
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 42%;
 
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
+    --accent: 240 5% 95%;
+    --accent-foreground: 240 10% 8%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 48%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
+    --border: 240 6% 90%;
+    --input: 240 6% 88%;
+    --ring: 228 62% 50%;
 
-    --radius: 0.5rem;
+    --sidebar: 240 8% 97.5%;
+    --ink: 228 62% 50%;
+
+    --radius: 0.625rem;
   }
 
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
+    --background: 240 5% 8%;
+    --foreground: 240 5% 93%;
 
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
+    --card: 240 5% 11%;
+    --card-foreground: 240 5% 93%;
 
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 240 5% 11%;
+    --popover-foreground: 240 5% 93%;
 
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
+    --primary: 240 5% 93%;
+    --primary-foreground: 240 10% 8%;
 
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 240 4% 14%;
+    --secondary-foreground: 240 5% 93%;
 
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
+    --muted: 240 4% 14%;
+    --muted-foreground: 240 4% 63%;
 
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
+    --accent: 240 4% 16%;
+    --accent-foreground: 240 5% 93%;
 
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 62% 46%;
     --destructive-foreground: 0 0% 98%;
 
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
+    --border: 240 4% 17%;
+    --input: 240 4% 20%;
+    --ring: 228 85% 72%;
+
+    --sidebar: 240 5% 6.5%;
+    --ink: 228 85% 72%;
   }
 }
 
@@ -77,10 +210,100 @@ html,
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
   }
 }
 
 ::-webkit-scrollbar {
   width: 0;
+}
+
+/* The dotted surface used wherever the "canvas" idea appears. */
+@utility canvas-dots {
+  background-image: radial-gradient(
+    hsl(var(--foreground) / 0.13) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+  background-position: center;
+}
+
+/* Let the editor sit directly on the page instead of in its own box. */
+.bn-root.bn-root.bn-root {
+  --bn-editor-font-family:
+    var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --bn-editor-background: transparent;
+  --bn-editor-color: hsl(var(--foreground));
+}
+
+/* Outside a layer, since the editor's own link styles are too. */
+.bn-root .bn-editor a {
+  color: hsl(var(--ink));
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--ink) / 0.35);
+  text-underline-offset: 4px;
+}
+.bn-root .bn-editor a:hover {
+  text-decoration-color: currentcolor;
+}
+/* Links to other pages read as part of the text. */
+.bn-root .bn-editor a.page-link {
+  color: inherit;
+  text-decoration-color: hsl(var(--foreground) / 0.25);
+}
+
+/* Headings jumped to from the outline should clear the page header. */
+.bn-editor [data-id] {
+  scroll-margin-top: 5rem;
+}
+
+::selection {
+  background: hsl(var(--ink) / 0.2);
+}
+
+/* Paper is always light, and shows the page without the app around it. */
+@media print {
+  .dark.dark {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 8%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 42%;
+    --border: 240 6% 90%;
+    color-scheme: light;
+  }
+  html,
+  body,
+  :root {
+    height: auto !important;
+  }
+  [data-sonner-toaster],
+  .bn-side-menu,
+  .bn-formatting-toolbar {
+    display: none !important;
+  }
+  .bn-editor :is(h1, h2, h3) {
+    break-after: avoid;
+  }
+  .bn-editor :is(img, pre, tr) {
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.cl-footerItem {
+  display: none;
 }

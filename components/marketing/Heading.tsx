@@ -1,47 +1,18 @@
-"use client";
-import React from "react";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { useConvexAuth } from "convex/react";
-import { SignInButton } from "@clerk/clerk-react";
+import StartButton from "@/components/marketing/StartButton";
 
-import { Spinner } from "@/components/Spinner";
-import { Button } from "@/components/ui/button";
-
-const Heading = () => {
-  const { isAuthenticated, isLoading } = useConvexAuth();
-  return (
-    <div className="max-w-3xl space-y-4 flex flex-col items-center">
-      <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold">
-        Your Ideas, Documents, & Plans, Unified, Welcome to{" "}
-        <span className="underline">Mindcanvas</span>
-      </h1>
-      <h3 className="text-base sm:text-xl md:text-2xl font-medium">
-        Mindcaves in the connected workspace where <br />
-        better, faster work happens.
-      </h3>
-      {isLoading && (
-        <div className="w-full flex items-center justify-center">
-          <Spinner size="lg" />
-        </div>
-      )}
-      {isAuthenticated && !isLoading && (
-        <Button asChild>
-          <Link href="/documents">
-            Enter Mindcaves
-            <ArrowRight className="h-4 w-4 ml-2" />
-          </Link>
-        </Button>
-      )}
-      {!isAuthenticated && !isLoading && (
-        <SignInButton mode="modal">
-          <Button size="lg">
-            Get MindCanvas For Free <ArrowRight className="ml-2 h-4 w-4" />
-          </Button>
-        </SignInButton>
-      )}
+const Heading = () => (
+  <section className="mx-auto flex max-w-3xl flex-col items-center px-6 text-center">
+    <h1 className="animate-rise text-balance text-[2.75rem] font-medium leading-[1.05] tracking-[-0.04em] sm:text-6xl md:text-7xl">
+      A quiet place for everything on your mind
+    </h1>
+    <p className="animate-rise [animation-delay:100ms] mt-6 max-w-[52ch] text-pretty text-lg leading-relaxed text-muted-foreground">
+      Keep your notes, plans and documents together in one clean workspace, and
+      think without the clutter.
+    </p>
+    <div className="mt-9 animate-rise [animation-delay:200ms]">
+      <StartButton />
     </div>
-  );
-};
+  </section>
+);
 
 export default Heading;

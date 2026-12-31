@@ -28,31 +28,31 @@ const Title = ({ initialData }: TitleProps) => {
     }, 0);
   };
 
-  // Disable input after editing
-  const disableInput = () => {
+  const saveTitle = () => {
     setIsEditing(false);
-  };
-
-  // Update title on enter key press
-  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      disableInput();
-      update({
-        id: initialData._id,
-        title: title || "Untitled",
-      });
+    const next = title.trim() || "Untitled";
+    if (next !== initialData.title) {
+      update({ id: initialData._id, title: next });
     }
   };
 
+  // Enter saves through blur; Escape leaves the title as it was
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      e.currentTarget.blur();
+    }
+    if (e.key === "Escape") setIsEditing(false);
+  };
+
   return (
-    <div className="flex items-center gap-x-1">
+    <div className="flex min-w-0 items-center gap-x-1">
       {!!initialData.icon && <p>{initialData.icon}</p>}
       {isEditing ? (
         <Input
           ref={inputRef}
-          onClick={enableInput}
-          onBlur={disableInput}
+          aria-label="Page title"
+          onBlur={saveTitle}
           onChange={(e) => setTitle(e.target.value)}
           onKeyDown={onKeyDown}
           value={title}
@@ -63,7 +63,7 @@ const Title = ({ initialData }: TitleProps) => {
           onClick={enableInput}
           variant="ghost"
           size="sm"
-          className="font-normal h-auto p-1"
+          className="font-normal h-auto min-w-0 p-1"
         >
           <span className="truncate">{initialData?.title}</span>
         </Button>
@@ -75,7 +75,7 @@ const Title = ({ initialData }: TitleProps) => {
 Title.displayName = "Title";
 
 Title.Skeleton = () => {
-  return <Skeleton className="h-3 w-16 rounded-md" />;
+  return <Skeleton className="ml-1 h-4 w-32" />;
 };
 
 export default Title;

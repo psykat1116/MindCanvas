@@ -1,12 +1,14 @@
 "use client";
 import Image from "next/image";
+import { useState } from "react";
+import { toast } from "sonner";
 import { useMutation } from "convex/react";
 import { ImageIcon, X } from "lucide-react";
 import { useParams } from "next/navigation";
 
 import { cn } from "@/lib/utils";
 import { api } from "@/convex/_generated/api";
-import { useEdgeStore } from "@/lib/edgestore";
+import { useFiles } from "@/hooks/useFiles";
 import { Button } from "@/components/ui/button";
 import { Id } from "@/convex/_generated/dataModel";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,17 +20,23 @@ interface CoverProps {
 }
 
 const Cover = ({ url, preview }: CoverProps) => {
-  const { edgestore } = useEdgeStore();
+  const { remove } = useFiles();
   const params = useParams();
   const { onReplace } = useCoverImage();
   const removeCoverImage = useMutation(api.document.removeCoverImage);
 
+  // The photo that has finished loading, if any
+  const [loadedUrl, setLoadedUrl] = useState<string>();
+
   // Remove cover image
   const onRemove = async () => {
-    if (url) {
-      await edgestore.publicFiles.delete({ url });
+    try {
+      // A file that can't be deleted shouldn't keep the cover on the page
+      if (url) await remove(url).catch(console.error);
+      await removeCoverImage({ id: params.documentId as Id<"documents"> });
+    } catch {
+      toast.error("Couldn't remove the cover");
     }
-    await removeCoverImage({ id: params.documentId as Id<"documents"> });
   };
 
   return (
@@ -39,21 +47,40 @@ const Cover = ({ url, preview }: CoverProps) => {
         url && "bg-muted"
       )}
     >
-      {!!url && <Image src={url} fill alt="cover" className="object-cover" />}
+      {!!url && (
+        <>
+          {loadedUrl !== url && (
+            <Skeleton className="absolute inset-0 rounded-none" />
+          )}
+          <Image
+            src={url}
+            fill
+            sizes="100vw"
+            alt=""
+            onLoad={() => setLoadedUrl(url)}
+            // Don't pulse forever over a photo that isn't coming
+            onError={() => setLoadedUrl(url)}
+            className={cn(
+              "object-cover transition-opacity duration-500",
+              loadedUrl !== url && "opacity-0"
+            )}
+          />
+        </>
+      )}
       {url && !preview && (
-        <div className="opacity-0 transition duration-500 group-hover:opacity-100 absolute bottom-5 right-5 flex items-center gap-x-2">
+        <div className="transition-opacity duration-200 focus-within:opacity-100 group-hover:opacity-100 md:opacity-0 absolute bottom-5 right-5 flex items-center gap-x-2">
           <Button
             onClick={() => onReplace(url)}
-            className="text-muted-foreground text-xs"
+            className="text-xs"
             variant="outline"
             size="sm"
           >
             <ImageIcon className="h-4 w-4 mr-2" />
-            Change Cover
+            Change cover
           </Button>
           <Button
             onClick={onRemove}
-            className="text-muted-foreground text-xs"
+            className="text-xs"
             variant="outline"
             size="sm"
           >
@@ -62,16 +89,6 @@ const Cover = ({ url, preview }: CoverProps) => {
           </Button>
         </div>
       )}
-    </div>
-  );
-};
-
-Cover.displayName = "Cover";
-
-Cover.Skeleton = () => {
-  return (
-    <div className="w-full h-[12vh]">
-      <Skeleton />
     </div>
   );
 };

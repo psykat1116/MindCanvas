@@ -1,29 +1,30 @@
 "use client";
+import { useAuth } from "@clerk/react";
 import { redirect } from "next/navigation";
 import { useConvexAuth } from "convex/react";
 import SearchCommand from "@/components/SearchCommand";
-import { Spinner } from "@/components/Spinner";
+import WorkspaceSkeleton from "@/components/main/WorkspaceSkeleton";
+import MovePageModal from "@/components/modal/MovePageModal";
 import Navigation from "@/components/main/Navigation";
 
 const MainLayout = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, isLoading } = useConvexAuth();
-  if (isLoading) {
-    return (
-      <div className="h-full flex items-center justify-center">
-        <Spinner size="lg" />
-      </div>
-    );
-  }
+  const { isSignedIn } = useAuth();
+
+  if (isLoading) return <WorkspaceSkeleton />;
 
   if (!isAuthenticated) {
-    return redirect("/");
+    // Still signed in to Clerk means Convex rejected the session. Sending that
+    // user to /sign-in would bounce them straight back here in a loop.
+    return redirect(isSignedIn ? "/" : "/sign-in");
   }
 
   return (
-    <div className="h-full flex dark:bg-dark">
+    <div className="h-full flex print:block print:h-auto">
       <Navigation />
-      <main className="flex-1 h-full overflow-y-auto">
+      <main className="flex-1 h-full overflow-y-auto print:h-auto print:overflow-visible">
         <SearchCommand />
+        <MovePageModal />
         {children}
       </main>
     </div>

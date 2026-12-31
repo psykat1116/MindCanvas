@@ -33,16 +33,21 @@ const Toolbar = ({ initialData, preview }: ToolbarProps) => {
     }, 0);
   };
 
-  const disableInput = () => {
+  const saveTitle = () => {
     setIsEditing(false);
+    const next = value.trim() || "Untitled";
+    if (next !== initialData.title) {
+      update({ id: initialData._id, title: next });
+    }
   };
 
+  // Enter saves through blur; Escape leaves the title as it was
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      disableInput();
-      update({ id: initialData._id, title: value || "Untitled" });
+      e.currentTarget.blur();
     }
+    if (e.key === "Escape") setIsEditing(false);
   };
 
   const onIconSelect = (icon: string) => {
@@ -54,7 +59,7 @@ const Toolbar = ({ initialData, preview }: ToolbarProps) => {
   };
 
   return (
-    <div className="pl-[54px] group relative">
+    <div className="pl-[54px] group relative animate-rise">
       {!!initialData.icon && !preview && (
         <div className="flex items-center gap-x-2 group/icon pt-6">
           <IconPicker onChange={onIconSelect}>
@@ -64,8 +69,10 @@ const Toolbar = ({ initialData, preview }: ToolbarProps) => {
           </IconPicker>
           <Button
             onClick={onRemoveIcon}
-            className="rounded-full opacity-0 group-hover/icon:opacity-100 transition text-muted-foreground text-xs"
-            variant="outline"
+            className="rounded-full transition group-hover/icon:opacity-100 focus-visible:opacity-100 md:opacity-0 text-muted-foreground"
+            variant="ghost"
+            size="icon"
+            aria-label="Remove icon"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -74,44 +81,44 @@ const Toolbar = ({ initialData, preview }: ToolbarProps) => {
       {!!initialData.icon && preview && (
         <p className="text-6xl pt-6">{initialData.icon}</p>
       )}
-      <div className="opacity-0 group-hover:opacity-100 flex items-center gap-x-1 py-4">
+      <div className="flex items-center transition-opacity focus-within:opacity-100 group-hover:opacity-100 md:opacity-0 gap-x-1 py-4 print:invisible">
         {!initialData.icon && !preview && (
           <IconPicker asChild onChange={onIconSelect}>
             <Button
-              className="text-muted-foreground text-xs"
-              variant="outline"
+              className="text-muted-foreground"
+              variant="ghost"
               size="sm"
             >
-              <Smile className="h-6 w-6 mr-2" />
-              Add Icon
+              <Smile className="h-4 w-4 mr-2" />
+              Add icon
             </Button>
           </IconPicker>
         )}
         {!initialData.coverImage && !preview && (
           <Button
-            className="text-xs text-muted-foreground"
-            variant="outline"
+            className="text-muted-foreground"
+            variant="ghost"
             size="sm"
             onClick={onOpen}
           >
             <ImageIcon className="h-4 w-4 mr-2" />
-            Add Cover
+            Add cover
           </Button>
         )}
       </div>
       {isEditing && !preview ? (
         <TextAreaAutosize
           ref={inputRef}
-          onBlur={disableInput}
+          onBlur={saveTitle}
           onKeyDown={onKeyDown}
           value={value}
           onChange={(e) => setValue(e.target.value)}
-          className="text-5xl bg-transparent font-bold break-words outline-none text-[#3F3F3F] dark:text-[#CFCFCF] resize-none"
+          className="text-4xl sm:text-5xl tracking-[-0.03em] leading-tight bg-transparent font-semibold wrap-break-word outline-hidden text-foreground resize-none"
         />
       ) : (
         <div
           onClick={enableInput}
-          className="pb-[11.5px] text-5xl break-words outline-none font-bold text-[#3F3F3F] dark:text-[#CFCFCF]"
+          className="pb-[11.5px] text-4xl sm:text-5xl tracking-[-0.03em] leading-tight wrap-break-word outline-hidden font-semibold text-foreground"
         >
           {initialData.title}
         </div>
